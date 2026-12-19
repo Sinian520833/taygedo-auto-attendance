@@ -1,16 +1,20 @@
-name: 迁移-导出凭据（临时）
+name: 迁移-搬运凭据到独立仓库（临时）
 on:
   workflow_dispatch:
 jobs:
-  export:
+  migrate:
     runs-on: ubuntu-latest
     steps:
-      - name: 输出 Secret 的 base64（绕过 mask）
+      - name: 搬运 Secrets 到新仓库
         env:
+          GH_TOKEN: ${{ secrets.MIGRATE_PAT }}
+          TARGET: Sinian520833/taygedo-checkin
           ACC: ${{ secrets.TAYGEDO_ACCOUNTS }}
           DEV: ${{ secrets.TAYGEDO_LOGIN_DEVICE_ID }}
-          KEY: ${{ secrets.TAYGEDO_CREDENTIAL_KEY }}
+          UPDATE_TOKEN: ${{ secrets.GH_SECRET_UPDATE_TOKEN }}
         run: |
-          echo "EXPORT_ACC=$(printf '%s' "$ACC" | base64 -w0)"
-          echo "EXPORT_DEV=$(printf '%s' "$DEV" | base64 -w0)"
-          echo "EXPORT_KEY=$(printf '%s' "$KEY" | base64 -w0)"
+          printf '%s' "$ACC"  | gh secret set TAYGEDO_ACCOUNTS --repo "$TARGET"
+          printf '%s' "$DEV"  | gh secret set TAYGEDO_LOGIN_DEVICE_ID --repo "$TARGET"
+          printf '%s' "$UPDATE_TOKEN" | gh secret set GH_SECRET_UPDATE_TOKEN --repo "$TARGET"
+          echo "搬运完成"
+          gh secret list --repo "$TARGET"
